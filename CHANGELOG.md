@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1 — 2026-11-27
+
+- Add **drawing signature**: 2–4 lines stating which 4-factor criteria fired, the tier, the chosen diagram type and why, signed with the skill name and version.
+- Signature has three forms (strong-tier 3 lines / weak-tier prompt 1 line / explicit request 1 line), a per-session off switch and a durable `[archify signature: off]` toggle independent of the diagram switch.
+
 ## 0.2.0 — 2026-11-27
 
 - **Type catalog**: all 10 native Archify types with scenarios, what they show, required prompt inputs, trigger signals and common misuse; plus 23 requested diagram kinds mapped to native / approximate / not-supported (BPMN, swimlane, C4, DDD, journey map, git graph, fishbone, FTA…).

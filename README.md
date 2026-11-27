@@ -66,6 +66,20 @@ Archify **原生 10 类**：`architecture` · `workflow`（泳道即 lanes）· 
 
 23 种意图的逐条映射、每类必给输入、常见误用见 [references/type-catalog.md](references/type-catalog.md)。
 
+## Signature
+
+每次由触发判定出图（或提问）后，会附 2–4 行签名，让人看出"判定过程真实发生"：
+
+```
+【绘图签名】命中：对象多（4 类角色）· 关系复杂（2 条失败边 + 回灌）· 用途=评审 · 图种更优（文字会漏交接）
+判档：强档 4/4　图种：architecture（讲"谁在谁的边界内"，不是"先做什么后做什么"）
+落款：archify-diagram-playbook v0.2.1
+```
+
+- 弱档提问：一行版；显式请求：一行版；不触发：不加（除非用户问"为什么没图"）；
+- 关掉：会话内说"关掉签名"，或长期在规则文件写 `[archify signature: off]`（恢复 `on`）；
+- 签名开关与配图开关**相互独立**。
+
 ## Install
 
 ### As a DSH skill (recommended for DeepSeek Harness)
