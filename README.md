@@ -19,13 +19,52 @@ This skill adds a gate (`should we draw at all?`), a router (`which of the 10 Ar
 
 ![Skill manual](docs/preview/skill-manual.png)
 
-1. **闸门** — 三问全「是」才继续（要据此做决定 / 会被反复看 / 有边界·顺序·时间）；任一「否」→ 文字、表格或 Mermaid；
-2. **路由** — 按"读者在决定什么"选 10 类图之一；
+1. **触发判定** — 四要素打分（对象多 / 关系复杂 / 用途明确 / **图种更优**），判强档、弱档或不触发；
+2. **路由** — 按"读者在决定什么"选 10 类原生图之一，并说明"你要的图种是原生 / 近似 / 不建议"；
 3. **写法** — 六条规则：一张图一件事、真边界、动词标签、证据代替形容词、示意数据标 illustrative、中文设 locale；
 4. **成图** — `finalize` 四道门（validate → deliver → check → browser-check），失败就改 `candidate.json` 重跑；
 5. **交付** — HTML（交互）+ SVG（贴文档），候选与收据归档到 `.archify/<type>-<slug>-<日期>/`。
 
 交互版：[skill-manual.workflow.html](docs/diagrams/skill-manual.workflow.html) · [SVG](docs/diagrams/skill-manual.workflow.svg)
+
+## Trigger model
+
+**目标：重要场合自动出图，日常对话不打扰。**
+
+| 档位 | 条件 | `ask`（默认） | `auto` |
+|---|---|---|---|
+| **强档** | 四要素 **4/4** + 用途 ∈ {评审, 排障, 决策} + 原生类型 + 白名单 + 无冷却 | 问一句 | **直接画** |
+| **弱档** | 3/4 且含"图种更优"，或 4/4 但用途 ∈ {对齐, 汇报, 记忆} | 问一句 | 问一句 |
+| 不触发 | ≤2 分，或命中不触发清单 | 不画 | 不画 |
+
+- **四要素**：对象多（≥3 实体/角色/系统/阶段/方案）· 关系复杂（依赖/分支/时序/状态/因果/增减/权衡）· 用途明确（评审/对齐/排障/汇报/决策/记忆）· **图种更优（否决项：说不出为什么图更好就不画）**。
+- **强档白名单**：系统架构/部署评审、跨角色流程（含审批门）、故障复盘、数据链路与合规、交付文档（README/设计/方案/评审材料）。
+- **防打扰**：每轮 ≤1 次；同话题冷却 3 轮；拒绝后 10 轮不提同类；候选 ≤2 个；用户说"别画图"→ 本会话关闭；同主题不重复画。
+- **模式**：`off`（只被动）/ `ask`（默认，先讲原因再问）/ `auto`（强档直接画）。优先级：本轮显式指令 > 会话状态 > 全局配置 > 默认。
+
+完整判定表、三句提示模板、六个判定示例见 [references/trigger.md](references/trigger.md)。
+
+## Diagram types
+
+Archify **原生 10 类**：`architecture` · `workflow`（泳道即 lanes）· `sequence` · `dataflow` · `lifecycle` · `erd` · `class` · `tree` · `timeline` · `waterfall`。
+
+用户嘴里的图种并不都原生支持，本 skill 会明说：
+
+| 你想画 | 用什么 | 支持度 |
+|---|---|---|
+| 分层架构 / 部署 / 微服务依赖 / 安全架构 | `architecture` | 原生 |
+| 流程图 / 泳道图 / CI-CD / BPMN / 活动图 / 服务蓝图 | `workflow` | 原生 / 近似（BPMN、活动图无元模型） |
+| 时序图 / API 调用链 | `sequence` | 原生 |
+| 状态机 | `lifecycle` | 原生 |
+| 数据平台 / 湖仓 / 血缘 | `dataflow` | 原生 |
+| 字段口径 / 表结构 | `erd` | 原生 |
+| 组织架构 / 故障树 | `tree` | 原生 / 近似（无与或门） |
+| 事故复盘 / 发布史 | `timeline` | 原生 |
+| 耗时构成 | `waterfall` | 原生 |
+| C4 / DDD 上下文映射 | `architecture` | 近似（一张图一个层级，用 drilldown 串） |
+| 用户旅程图 / Git 分支图 / 鱼骨图 | — | **不建议**（语义不匹配） |
+
+23 种意图的逐条映射、每类必给输入、常见误用见 [references/type-catalog.md](references/type-catalog.md)。
 
 ## Install
 
@@ -69,8 +108,9 @@ Once installed, ask things like:
 
 | Path | Purpose |
 |---|---|
-| `SKILL.md` | The skill: gate, type router, six rules, minimal flow, three known validation traps |
-| `references/type-router.md` | Per-type input checklists |
+| `SKILL.md` | The skill: trigger score, strong/weak tiers, type router, six rules, flow, three validation traps |
+| `references/trigger.md` | 4-factor scoring, strong/weak tiers, off·ask·auto modes, prompt templates, anti-spam rules, worked examples |
+| `references/type-catalog.md` | The 10 native types in detail + 23 intents mapped to native / approximate / not-supported |
 | `references/scenarios.md` | 10 high-value scenarios + 5 "don't draw" cases |
 | `references/writing-rules.md` | Evidence labels, spacing, validation traps, 60-second self-check |
 | `references/delivery.md` | HTML/SVG/screenshot, archive layout, honesty table |

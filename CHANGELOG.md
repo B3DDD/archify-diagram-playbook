@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 — 2026-11-27
+
+- **Type catalog**: all 10 native Archify types with scenarios, what they show, required prompt inputs, trigger signals and common misuse; plus 23 requested diagram kinds mapped to native / approximate / not-supported (BPMN, swimlane, C4, DDD, journey map, git graph, fishbone, FTA…).
+- **Trigger model**: 4-factor score (many objects / complex relations / clear purpose / diagram beats text), strong-vs-weak two-tier trigger, `off`/`ask`/`auto` modes, three prompt templates, eight anti-spam rules, six worked judgments.
+- Split `type-router.md` into `type-catalog.md` (what exists) and `trigger.md` (when it fires).
+
 ## 0.1.2 — 2026-11-27
 
 - Add **artifact trigger (B)**: a README / design doc / report / proposal ships with one core diagram by default, without the user asking.
