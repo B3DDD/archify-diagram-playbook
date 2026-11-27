@@ -15,13 +15,25 @@ description: Use when a reply or document needs a diagram to support a decision 
 
 写不出这句话，就不画。Archify 是决策工具，不是装饰。
 
-三个问题全"是"才画：
+**A 类（决定型）**：三个问题全"是"才画：
 
 1. 读者要据此做决定吗？（评审、立项、验收、排障、判断能力）
 2. 它会被反复看、甚至被点开探索吗？（不只是聊天里扫一眼）
 3. 图里有"边界/顺序/时间"这类一画就清楚、一说就绕晕的关系吗？
 
 任一为"否"→ 写文字、表格或 Mermaid。
+
+**B 类（产出物型）**：交付物本身就是给人看的文档时，**默认配一张核心图，不需要用户再要**：
+
+| 交付物 | 默认画什么 |
+|---|---|
+| 项目/仓库 README、落地页 | 一张核心 `architecture` |
+| 设计文档、技术方案 | 对应类型一张（流程 `workflow` / 数据 `dataflow`） |
+| 复盘、事故报告 | `timeline` 或 `waterfall` |
+| 客户提案（合规/数据出域） | `dataflow` 或 `architecture` |
+| 课程、知识体系 | `tree` |
+
+**没有图的 README 不算完成**；交付前按第四节第 7 步自检。
 
 ## 二、类型路由：读者在决定什么 → 画哪种
 
@@ -59,7 +71,8 @@ description: Use when a reply or document needs a diagram to support a decision 
 4. 产物：`.html`（交互）+ 需要贴文档时导 `.svg`；候选与收据归档 `.archify/<type>-<slug>-<YYYYMMDD-HHMMSS>/`；
 5. 自检：从起点沿箭头走一遍，条件（审批/分支/失败）必须在节点或箭头上看得见；
 6. 回答里放**一次**（每轮最多一张）+ 一句能独立读懂的结论；
-7. 只有真的截图看过，才说"视觉确认"；否则说"自动校验通过"。
+7. 只有真的截图看过，才说"视觉确认"；否则说"自动校验通过"；
+8. **交付前自检（B 类必查）**：交付物里有 README/设计文档/方案/报告吗？→ 有没有图？图进交付物了吗？图与正文数字一致吗？三项任一为"否"，本轮不算完成。
 
 交付与归档细则见 [references/delivery.md](references/delivery.md)。
 
