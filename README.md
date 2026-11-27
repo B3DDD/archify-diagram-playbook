@@ -17,13 +17,15 @@ This skill adds a gate (`should we draw at all?`), a router (`which of the 10 Ar
 
 ## How it works
 
-```
-question → gate (does a reader need to decide something?)
-        → router (architecture / workflow / sequence / dataflow / waterfall / lifecycle / erd / timeline / tree / class)
-        → writing rules (one message per diagram, real boundaries, verb labels, evidence, illustrative data)
-        → archify finalize (validate → deliver → check → browser-check)
-        → delivery (HTML + SVG, archived candidate, honest claims)
-```
+![Skill manual](docs/preview/skill-manual.png)
+
+1. **闸门** — 三问全「是」才继续（要据此做决定 / 会被反复看 / 有边界·顺序·时间）；任一「否」→ 文字、表格或 Mermaid；
+2. **路由** — 按"读者在决定什么"选 10 类图之一；
+3. **写法** — 六条规则：一张图一件事、真边界、动词标签、证据代替形容词、示意数据标 illustrative、中文设 locale；
+4. **成图** — `finalize` 四道门（validate → deliver → check → browser-check），失败就改 `candidate.json` 重跑；
+5. **交付** — HTML（交互）+ SVG（贴文档），候选与收据归档到 `.archify/<type>-<slug>-<日期>/`。
+
+交互版：[skill-manual.workflow.html](docs/diagrams/skill-manual.workflow.html) · [SVG](docs/diagrams/skill-manual.workflow.svg)
 
 ## Install
 
