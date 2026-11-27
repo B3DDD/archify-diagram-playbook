@@ -1,0 +1,71 @@
+{
+    "schema_version":  1,
+    "diagram_type":  "waterfall",
+    "meta":  {
+                 "title":  "一次「数字员工」任务的时间去向",
+                 "subtitle":  "示意数据（非实测）：审批等待占整轮的大头，模型推理反而是小头。",
+                 "locale":  "zh-CN",
+                 "unit":  "s",
+                 "evidence":  "illustrative",
+                 "output":  "examples/out/p2-agent-run-waterfall.html",
+                 "quality_profile":  "showcase"
+             },
+    "spans":  [
+                  {
+                      "id":  "run",
+                      "name":  "一句话需求 → 交付",
+                      "service":  "orchestrator",
+                      "start":  0,
+                      "end":  2460,
+                      "detail":  "父级：整轮任务的总时长，不重复计入子步骤。"
+                  },
+                  {
+                      "id":  "plan",
+                      "name":  "需求拆解",
+                      "service":  "需求分析 Agent",
+                      "start":  0,
+                      "duration":  40,
+                      "parent":  "run"
+                  },
+                  {
+                      "id":  "wait-plan",
+                      "name":  "人工审批：方案",
+                      "service":  "human",
+                      "start":  40,
+                      "duration":  860,
+                      "parent":  "run"
+                  },
+                  {
+                      "id":  "code",
+                      "name":  "编码（3 张任务卡）",
+                      "service":  "编码 Agent",
+                      "start":  900,
+                      "duration":  360,
+                      "parent":  "run"
+                  },
+                  {
+                      "id":  "test",
+                      "name":  "测试与重试",
+                      "service":  "测试 Agent",
+                      "start":  1260,
+                      "duration":  60,
+                      "parent":  "run"
+                  },
+                  {
+                      "id":  "wait-patch",
+                      "name":  "人工审批：补丁",
+                      "service":  "human",
+                      "start":  1320,
+                      "duration":  1080,
+                      "parent":  "run"
+                  },
+                  {
+                      "id":  "release",
+                      "name":  "回归 + 发布",
+                      "service":  "orchestrator",
+                      "start":  2400,
+                      "duration":  60,
+                      "parent":  "run"
+                  }
+              ]
+}

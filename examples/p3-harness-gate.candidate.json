@@ -1,0 +1,231 @@
+{
+    "schema_version":  2,
+    "diagram_type":  "workflow",
+    "meta":  {
+                 "title":  "Harness 工具调用闸门：从 schema 到审计",
+                 "locale":  "zh-CN",
+                 "output":  "examples/out/p3-harness-gate.html",
+                 "quality_profile":  "showcase"
+             },
+    "lanes":  [
+                  {
+                      "id":  "caller",
+                      "label":  "Agent 调用方"
+                  },
+                  {
+                      "id":  "harness",
+                      "label":  "Harness 守卫"
+                  },
+                  {
+                      "id":  "policy",
+                      "label":  "审批与拦截",
+                      "variant":  "exception"
+                  },
+                  {
+                      "id":  "exec",
+                      "label":  "执行与证据"
+                  }
+              ],
+    "phases":  [
+                   {
+                       "id":  "check",
+                       "label":  "契约校验",
+                       "fromCol":  0,
+                       "toCol":  1
+                   },
+                   {
+                       "id":  "decide",
+                       "label":  "守卫 + 审批",
+                       "fromCol":  2,
+                       "toCol":  3,
+                       "variant":  "emphasis"
+                   },
+                   {
+                       "id":  "run",
+                       "label":  "执行 + 验证",
+                       "fromCol":  4,
+                       "toCol":  5,
+                       "variant":  "dashed"
+                   }
+               ],
+    "mainPath":  [
+                     "agent",
+                     "schema",
+                     "guard",
+                     "risk",
+                     "approval",
+                     "run",
+                     "verify"
+                 ],
+    "nodes":  [
+                  {
+                      "id":  "agent",
+                      "lane":  "caller",
+                      "col":  0,
+                      "type":  "external",
+                      "label":  "Agent 决策",
+                      "sublabel":  "要求调工具"
+                  },
+                  {
+                      "id":  "schema",
+                      "lane":  "harness",
+                      "col":  1,
+                      "type":  "backend",
+                      "label":  "Schema 校验",
+                      "sublabel":  "类型 / 必填 / 枚举"
+                  },
+                  {
+                      "id":  "guard",
+                      "lane":  "harness",
+                      "col":  2,
+                      "type":  "security",
+                      "label":  "路径·命令·SQL 守卫",
+                      "sublabel":  "默认拒绝",
+                      "tag":  "先于审批"
+                  },
+                  {
+                      "id":  "risk",
+                      "lane":  "harness",
+                      "col":  3,
+                      "type":  "backend",
+                      "label":  "风险分级",
+                      "sublabel":  "low / medium / high"
+                  },
+                  {
+                      "id":  "approval",
+                      "lane":  "policy",
+                      "col":  3,
+                      "type":  "security",
+                      "label":  "审批门",
+                      "sublabel":  "删 / 外发 / shell"
+                  },
+                  {
+                      "id":  "deny",
+                      "lane":  "policy",
+                      "col":  2,
+                      "type":  "security",
+                      "label":  "拦截并留痕",
+                      "sublabel":  "denied_* 状态"
+                  },
+                  {
+                      "id":  "run",
+                      "lane":  "exec",
+                      "col":  4,
+                      "type":  "messagebus",
+                      "label":  "执行工具",
+                      "sublabel":  "文件 / 命令 / 邮件 / DB"
+                  },
+                  {
+                      "id":  "verify",
+                      "lane":  "exec",
+                      "col":  5,
+                      "type":  "backend",
+                      "label":  "验证 Hook",
+                      "sublabel":  "回读 / 哈希 / 状态"
+                  },
+                  {
+                      "id":  "audit",
+                      "lane":  "exec",
+                      "col":  2,
+                      "type":  "database",
+                      "label":  "审计日志",
+                      "sublabel":  "trace_id / 审批人",
+                      "tag":  "可回放"
+                  }
+              ],
+    "edges":  [
+                  {
+                      "id":  "call",
+                      "from":  "agent",
+                      "to":  "schema",
+                      "label":  "tool + args",
+                      "variant":  "emphasis"
+                  },
+                  {
+                      "id":  "schema-ok",
+                      "from":  "schema",
+                      "to":  "guard",
+                      "label":  "合法",
+                      "variant":  "default"
+                  },
+                  {
+                      "id":  "schema-bad",
+                      "from":  "schema",
+                      "to":  "deny",
+                      "label":  "缺参/错类型",
+                      "variant":  "security",
+                      "role":  "error"
+                  },
+                  {
+                      "id":  "guard-ok",
+                      "from":  "guard",
+                      "to":  "risk",
+                      "label":  "放行",
+                      "variant":  "default"
+                  },
+                  {
+                      "id":  "guard-bad",
+                      "from":  "guard",
+                      "to":  "deny",
+                      "label":  "越界/黑命令",
+                      "variant":  "security",
+                      "role":  "error"
+                  },
+                  {
+                      "id":  "ask-human",
+                      "from":  "risk",
+                      "to":  "approval",
+                      "label":  "high 风险",
+                      "variant":  "security"
+                  },
+                  {
+                      "id":  "approved",
+                      "from":  "approval",
+                      "to":  "run",
+                      "label":  "批准",
+                      "variant":  "emphasis"
+                  },
+                  {
+                      "id":  "rejected",
+                      "from":  "approval",
+                      "to":  "deny",
+                      "label":  "拒绝",
+                      "variant":  "security",
+                      "role":  "error"
+                  },
+                  {
+                      "id":  "execute",
+                      "from":  "run",
+                      "to":  "verify",
+                      "label":  "执行结果",
+                      "variant":  "default"
+                  },
+                  {
+                      "id":  "verify-bad",
+                      "from":  "verify",
+                      "to":  "deny",
+                      "label":  "verify_failed",
+                      "variant":  "security",
+                      "role":  "error"
+                  },
+                  {
+                      "id":  "log",
+                      "from":  "deny",
+                      "to":  "audit",
+                      "label":  "记录",
+                      "variant":  "dashed"
+                  }
+              ],
+    "cards":  [
+                  {
+                      "dot":  "rose",
+                      "title":  "为什么不靠提示词拦",
+                      "items":  [
+                                    "守卫在审批之前：危险目标连一次人工审批都不该消耗",
+                                    "白名单而非黑名单：黑名单永远列不全",
+                                    "动作完成 ≠ 目标达成，所以执行后必须回读校验",
+                                    "deny 与 ok 走同一套审计字段，可整体回放"
+                                ]
+                  }
+              ]
+}

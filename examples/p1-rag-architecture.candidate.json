@@ -1,0 +1,204 @@
+{
+    "schema_version":  1,
+    "diagram_type":  "architecture",
+    "meta":  {
+                 "title":  "P1 报关单知识库 Agent：检索、拒答与工具",
+                 "locale":  "zh-CN",
+                 "output":  "examples/out/p1-rag-architecture.html",
+                 "quality_profile":  "showcase"
+             },
+    "layout":  {
+                   "mode":  "auto"
+               },
+    "components":  [
+                       {
+                           "id":  "user",
+                           "type":  "external",
+                           "label":  "业务用户",
+                           "sublabel":  "问单证问题"
+                       },
+                       {
+                           "id":  "alias",
+                           "type":  "backend",
+                           "label":  "字段别名扩展",
+                           "sublabel":  "synonyms.py",
+                           "tag":  "总金额 → 总价"
+                       },
+                       {
+                           "id":  "retriever",
+                           "type":  "backend",
+                           "label":  "混合检索",
+                           "sublabel":  "BM25 + 哈希 TF-IDF",
+                           "tag":  "RRF 融合"
+                       },
+                       {
+                           "id":  "rerank",
+                           "type":  "backend",
+                           "label":  "轻量重排",
+                           "sublabel":  "覆盖 / 单证号 / 数字 / 字段"
+                       },
+                       {
+                           "id":  "gate",
+                           "type":  "security",
+                           "label":  "拒答判定",
+                           "sublabel":  "S1 置信 · S2 覆盖 · S3 自评",
+                           "tag":  "宁可拒也不编"
+                       },
+                       {
+                           "id":  "refuse",
+                           "type":  "security",
+                           "label":  "资料不足",
+                           "sublabel":  "明确拒答"
+                       },
+                       {
+                           "id":  "answer",
+                           "type":  "backend",
+                           "label":  "回答生成",
+                           "sublabel":  "带 [n] 引用"
+                       },
+                       {
+                           "id":  "tools",
+                           "type":  "messagebus",
+                           "label":  "工具层",
+                           "sublabel":  "HS / 汇率 / 邮件",
+                           "tag":  "默认 dry-run"
+                       },
+                       {
+                           "id":  "corpus",
+                           "type":  "database",
+                           "label":  "合成单证 60 份",
+                           "sublabel":  "data/synth"
+                       },
+                       {
+                           "id":  "eval",
+                           "type":  "database",
+                           "label":  "40 题冻结集",
+                           "sublabel":  "qa40.jsonl"
+                       },
+                       {
+                           "id":  "trace",
+                           "type":  "database",
+                           "label":  "Trace 日志",
+                           "sublabel":  "logs/p1_trace.jsonl"
+                       }
+                   ],
+    "boundaries":  [
+                       {
+                           "kind":  "region",
+                           "label":  "本地进程 · 零重依赖",
+                           "wraps":  [
+                                         "alias",
+                                         "retriever",
+                                         "rerank",
+                                         "gate",
+                                         "refuse",
+                                         "answer",
+                                         "tools"
+                                     ]
+                       },
+                       {
+                           "kind":  "region",
+                           "label":  "评测回路",
+                           "wraps":  [
+                                         "corpus",
+                                         "eval"
+                                     ]
+                       }
+                   ],
+    "connections":  [
+                        {
+                            "id":  "ask",
+                            "from":  "user",
+                            "to":  "alias",
+                            "label":  "问题",
+                            "variant":  "emphasis"
+                        },
+                        {
+                            "id":  "expand",
+                            "from":  "alias",
+                            "to":  "retriever",
+                            "label":  "扩展查询"
+                        },
+                        {
+                            "id":  "recall",
+                            "from":  "retriever",
+                            "to":  "corpus",
+                            "label":  "召回",
+                            "variant":  "dashed"
+                        },
+                        {
+                            "id":  "rank",
+                            "from":  "retriever",
+                            "to":  "rerank",
+                            "label":  "top-k"
+                        },
+                        {
+                            "id":  "judge",
+                            "from":  "rerank",
+                            "to":  "gate",
+                            "label":  "候选块"
+                        },
+                        {
+                            "id":  "pass",
+                            "from":  "gate",
+                            "to":  "answer",
+                            "label":  "通过",
+                            "variant":  "emphasis"
+                        },
+                        {
+                            "id":  "deny",
+                            "from":  "gate",
+                            "to":  "refuse",
+                            "label":  "否决",
+                            "variant":  "security"
+                        },
+                        {
+                            "id":  "reply",
+                            "from":  "answer",
+                            "to":  "user",
+                            "label":  "答案 + 引用",
+                            "variant":  "emphasis"
+                        },
+                        {
+                            "id":  "tool-intent",
+                            "from":  "answer",
+                            "to":  "tools",
+                            "label":  "工具意图",
+                            "variant":  "dashed"
+                        },
+                        {
+                            "id":  "trace-write",
+                            "from":  "gate",
+                            "to":  "trace",
+                            "label":  "判定留痕",
+                            "variant":  "dashed"
+                        },
+                        {
+                            "id":  "replay",
+                            "from":  "eval",
+                            "to":  "gate",
+                            "label":  "冻结集回放",
+                            "variant":  "dashed"
+                        }
+                    ],
+    "cards":  [
+                  {
+                      "dot":  "cyan",
+                      "title":  "为什么这样分层",
+                      "items":  [
+                                    "切块带单证号前缀，避免「单证号 ↔ 金额」被切断",
+                                    "检索默认双路：BM25 抓编码/单号，向量抓语义",
+                                    "重排先用可解释特征验证收益，再接 bge-reranker"
+                                ]
+                  },
+                  {
+                      "dot":  "rose",
+                      "title":  "拒答纪律",
+                      "items":  [
+                                    "覆盖度只算语料里存在的词，OOV 不拉低",
+                                    "有据性校验：答案里的数字必须来自上下文",
+                                    "40 题里 10 题专门考「该拒」，误拒率与拒答召回成对看"
+                                ]
+                  }
+              ]
+}
