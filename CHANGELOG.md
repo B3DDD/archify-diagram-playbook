@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 — 2026-11-28
+
+- **Multi-host packaging**: `references/hosts.md` with a per-host install matrix (DSH, Claude Code, Codex, opencode, Kimi, GrokBot, AutoCLAW/WorkBuddy/Zcode) plus three zero-install fallbacks.
+- Installers accept an arbitrary destination: `install.ps1 -Dest <path>` / `install.sh --dest <path>`.
+- Ship `AGENTS.md` and `CLAUDE.md` entry files so AGENTS.md/CLAUDE.md-aware hosts discover the skill after cloning.
+- README rewritten around the tagline **「给 Archify 装个扳机：值得才画」** with a 3-line pitch, honest failure modes, and the host matrix.
+
 ## 0.2.1 — 2026-11-27
 
 - Add **drawing signature**: 2–4 lines stating which 4-factor criteria fired, the tier, the chosen diagram type and why, signed with the skill name and version.

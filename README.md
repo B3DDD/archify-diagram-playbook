@@ -1,19 +1,22 @@
 # archify-diagram-playbook
 
-> **A skill that decides *whether* and *which* diagram to draw — not how to render it.**
-> Turn "draw me a diagram" into "this diagram helps you make this decision", and keep it honest.
+**给 Archify 装个扳机：值得才画。**
 
-[Archify](https://github.com/tt-a1i/archify) renders beautiful, validated HTML diagrams. What it does not decide is **when a diagram is worth it, which type fits the question, and how not to mislead the reader**. That judgment is what this skill packages.
+> Archify 很强，但 Agent 一装上就容易变成“每句话配一张图”。这个 Skill 只干一件事：**判断这一刻该不该画、该画哪种**——出手前先讲原因，再问你要不要画。
+>
+> **A trigger layer for Archify — draw only when it matters.**
+
+[Archify](https://github.com/tt-a1i/archify) 负责画得漂亮、校验得住；它不负责决定“**这张图值不值得画**”。这一层判断，就是这个 Skill 打包的东西：4 要素打分 · 强/弱两档 · off/ask/auto 三模式 · 防打扰冷却 · 10 种原生图型 · 23 种常见图种映射（原生/近似/不建议）。
 
 ## Why this exists
 
-Most agent-drawn diagrams fail in one of three ways:
+Agent 画的图通常死在三种地方：
 
-1. **Drawn too often** — a 900 KB interactive canvas to explain a two-line concept;
-2. **Wrong type** — a flow chart for a "who waits for whom" question, or an architecture for a state machine;
-3. **Confidently wrong** — illustrative numbers that look measured, arrows labelled "调用", boundaries invented for decoration.
+1. **画太勤** —— 两句话能说清的事，甩一张 900 KB 的交互图；
+2. **选错型** —— “谁等谁”画成流程图，“状态流转”画成架构图；
+3. **假得理直气壮** —— 示意数据当实测、箭头写“调用”、边界是装饰。
 
-This skill adds a gate (`should we draw at all?`), a router (`which of the 10 Archify types?`), six writing rules, and a delivery contract with explicit honesty requirements.
+这个 Skill 加了四道约束：**闸门**（该不该画）· **路由**（画哪种）· **六条写法规则**（怎么不误导）· **交付契约**（HTML/SVG + 诚实声明）。
 
 ## How it works
 
@@ -96,17 +99,45 @@ bash scripts/install.sh
 
 Installs to `~/.dsh/skills/archify-diagram-playbook/` — user scope, all sessions, no reinstall later. Project scope option: `scripts/install.ps1 -Project .` → `<workspace>/.dsh/skills/`.
 
-### As a Claude Code / Codex skill
+### Any other Agent host（Claude Code / Codex / Kimi / GrokBot / AutoCLAW / WorkBuddy / Zcode …）
+
+通用安装器：把仓库复制到**任意宿主**的 skills 目录，路径由你指定：
+
+```powershell
+# Windows：-Dest 指向宿主的技能根目录
+pwsh -File scripts/install.ps1 -Dest "$env:USERPROFILE\.claude\skills\archify-diagram-playbook"
+```
 
 ```bash
-git clone <this-repo> ~/.claude/skills/archify-diagram-playbook
-# Codex: copy to ~/.codex/skills/ or reference SKILL.md from AGENTS.md
+# macOS / Linux
+bash scripts/install.sh --dest ~/.claude/skills/archify-diagram-playbook
 ```
+
+| 宿主 | 放哪里（已知/约定） | 状态 |
+|---|---|---|
+| **DeepSeek Harness (DSH)** | `~/.dsh/skills/<name>/` 或 `<workspace>/.dsh/skills/` | ✅ 本机已装并验证 |
+| **Claude Code** | `~/.claude/skills/<name>/` 或 `.claude/skills/` | ✅ 官方约定 |
+| **Codex CLI** | `~/.agents/skills/<name>/` 或 `.agents/skills/`；也读 `AGENTS.md` | ✅ 约定（本仓库带 `AGENTS.md`） |
+| **opencode** | `~/.config/opencode/skills/`、`.opencode/skills/` 或 `.agents/skills/` | ✅ 约定 |
+| **Kimi Code CLI** | 用 `--skills-dir <repo>` 指向本仓库；默认目录以 `kimi --help` 为准 | 🟡 建议这样接 |
+| **GrokBot / Grok CLI** | 若宿主识别 `SKILL.md`，放其 skills 目录；否则用下面的「零安装」 | 🟡 待确认 |
+| **AutoCLAW / WorkBuddy / Zcode** | 未见公开技能目录规范 → 用「零安装」三法 | 🟡 通用兜底 |
+
+### 零安装（任何 Agent 都能用，推荐作为兜底）
+
+1. **规则文件引用**：在你的 `AGENTS.md` / `CLAUDE.md` / 系统提示里写一行——
+   `需要判断是否配图时，读取 <repo>/SKILL.md 并按其执行。`
+2. **直接喂文件**：把 `SKILL.md` 内容贴进宿主的 system prompt 或项目规则；
+3. **给 URL**：把仓库地址发给 Agent，让它先读 `SKILL.md` 再干活（最通用，但每会话多一次读取）。
+
+本仓库已内置 `AGENTS.md` 与 `CLAUDE.md` 两个入口文件，AGENTS.md/CLAUDE.md 感知型宿主克隆后即可自动发现。
 
 ### Requirements
 
 - The `archify` skill (or CLI) for rendering: `node <archify>/bin/archify.mjs`
 - Node.js ≥ 18
+
+各宿主的详细路径、验证方法、更新与卸载见 [references/hosts.md](references/hosts.md)。
 
 ## Use
 
@@ -129,6 +160,8 @@ Once installed, ask things like:
 | `references/writing-rules.md` | Evidence labels, spacing, validation traps, 60-second self-check |
 | `references/delivery.md` | HTML/SVG/screenshot, archive layout, honesty table |
 | `references/dsh-install.md` | DSH skill roots, verify, update, uninstall |
+| `references/hosts.md` | Per-host install matrix (DSH / Claude Code / Codex / Kimi / GrokBot / AutoCLAW …) + zero-install fallbacks |
+| `AGENTS.md` · `CLAUDE.md` | 入口文件：让 AGENTS.md/CLAUDE.md 感知型宿主克隆即发现 |
 | `examples/` | Three validated candidates (architecture / workflow / waterfall) |
 
 ## Examples

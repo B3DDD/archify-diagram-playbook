@@ -1,18 +1,25 @@
-﻿# install.ps1 — copy this skill into a DSH skills root (idempotent)
+﻿# install.ps1 — copy this skill into any Agent host's skills directory (idempotent)
+# 用法：
+#   pwsh -File scripts/install.ps1                                   # DSH 用户级 ~/.dsh/skills
+#   pwsh -File scripts/install.ps1 -Project .                        # 当前项目 .dsh/skills
+#   pwsh -File scripts/install.ps1 -Dest "C:\Users\me\.claude\skills\archify-diagram-playbook"
+#   pwsh -File scripts/install.ps1 -Force                            # 覆盖
 param(
   [switch]$Force,
-  [string]$Project = ""
+  [string]$Project = "",
+  [string]$Dest = ""
 )
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $PSScriptRoot
 $name = 'archify-diagram-playbook'
 
-if ($Project -ne "") {
-  $root = Join-Path (Resolve-Path $Project) ".dsh\skills"
+if ($Dest -ne "") {
+  $dest = $Dest
+} elseif ($Project -ne "") {
+  $dest = Join-Path (Resolve-Path $Project) ".dsh\skills\$name"
 } else {
-  $root = Join-Path $env:USERPROFILE ".dsh\skills"
+  $dest = Join-Path $env:USERPROFILE ".dsh\skills\$name"
 }
-$dest = Join-Path $root $name
 
 if ((Test-Path $dest) -and -not $Force) {
   Write-Host "已存在：$dest"
@@ -20,7 +27,7 @@ if ((Test-Path $dest) -and -not $Force) {
   exit 0
 }
 
-New-Item -ItemType Directory -Force -Path $root | Out-Null
+New-Item -ItemType Directory -Force -Path (Split-Path -Parent $dest) | Out-Null
 if (Test-Path $dest) { Remove-Item -Recurse -Force $dest }
 Copy-Item -Recurse -Force $here $dest
 
